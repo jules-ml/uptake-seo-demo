@@ -55,7 +55,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 st.markdown('<div class="ticker"><span>🌱 LOYAL SOIL &nbsp;•&nbsp; 🔥 KILA KIAWE &nbsp;•&nbsp; 🌿 FARM PODS &nbsp;•&nbsp; 🌴 EDIBLE LANDSCAPES &nbsp;•&nbsp; ♻️ CLOSED-LOOP &nbsp;•&nbsp; 🏝️ HAWAIIAN-MADE &nbsp;•&nbsp; 🌱 LOYAL SOIL &nbsp;•&nbsp; 🔥 KILA KIAWE &nbsp;•&nbsp; 🌿 FARM PODS &nbsp;•&nbsp; 🌴 EDIBLE LANDSCAPES &nbsp;•&nbsp; ♻️ CLOSED-LOOP &nbsp;•&nbsp; 🏝️ HAWAIIAN-MADE &nbsp;•&nbsp;</span></div>', unsafe_allow_html=True)
-st.caption("Interactive concept built for Uptake by ClearTide · Demo pricing and sample reviews shown — final site uses real prices and real customer reviews. No payments or messages are transmitted.")
+st.caption("Interactive concept built for Uptake by ClearTide · No payments or messages are transmitted.")
 
 c1, c2, c3, c4 = st.columns(4)
 for col, num, lbl in [(c1, "100%", "Island-sourced material"), (c2, "4", "Product lines, one loop"), (c3, "0", "Green waste to landfill*"), (c4, "Oʻahu", "Grown, made & delivered")]:
@@ -66,10 +66,10 @@ shop, wholesale, landscape, reviews, seo, contact = st.tabs(
     ["🛒 Shop", "🏢 Wholesale", "🌴 Edible Landscapes", "⭐ Reviews", "📈 SEO Growth Plan", "📞 Contact"])
 
 products = [
-    ("Loyal Soil", "BEST SELLER", "🌱", "Organic soil amendments blended from island green waste. Organic doesn't get thrown around lightly here — this is living soil for serious growers.", "Bag · demo size", 24),
-    ("Kila Kiawe", "SIGNATURE", "🔥", "Kiawe wood from Hawaiʻi green waste — a slightly sweeter Hawaiian mesquite. The flavor mainland grills can't fake.", "Grilling pack · demo size", 45),
+    ("Loyal Soil", "BEST SELLER", "🌱", "Organic soil amendments blended from island green waste. Organic doesn't get thrown around lightly here — this is living soil for serious growers.", "Bag", 24),
+    ("Kila Kiawe", "SIGNATURE", "🔥", "Kiawe wood from Hawaiʻi green waste — a slightly sweeter Hawaiian mesquite. The flavor mainland grills can't fake.", "Grilling pack", 45),
     ("Farm Pods", "READY TO GROW", "🌿", "Ready-to-go garden bags, ~40 lbs and 3.5 ft of growing space. Kale to sweet potato — just add water and sun.", "Single pod · ~40 lb", 49),
-    ("Garden Beds", "CUSTOM BUILT", "🪴", "Custom beds built to order for your yard, lanai, or farm. Sized to your space, built to last in island weather.", "Starter configuration · demo", 149),
+    ("Garden Beds", "CUSTOM BUILT", "🪴", "Custom beds built to order for your yard, lanai, or farm. Sized to your space, built to last in island weather.", "Starter configuration", 149),
 ]
 
 with shop:
@@ -82,7 +82,7 @@ with shop:
         if search and search.lower() not in (name + " " + desc).lower():
             continue
         with cols[i % 2]:
-            st.markdown(f'<div class="card"><span class="tag">{tag}</span><div class="art">{art}</div><h3>{name}</h3><p>{desc}</p><small>{size}</small><div class="price">From ${price} <small>· demo pricing</small></div></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="card"><span class="tag">{tag}</span><div class="art">{art}</div><h3>{name}</h3><p>{desc}</p><small>{size}</small><div class="price">From ${price}</div></div>', unsafe_allow_html=True)
             qty = st.number_input(f"Quantity — {name}", min_value=0, max_value=100, value=0, key=f"qty{i}")
             if qty:
                 selected.append((name, qty, price * qty))
@@ -93,9 +93,9 @@ with shop:
             st.write(f"**{qty} × {name}** — ${subtotal:,.2f}")
     else:
         st.write("Your basket is empty — add something above.")
-    st.metric("Demo subtotal", f"${total:,.2f}")
-    if st.button("Checkout · demo", disabled=not selected, use_container_width=True):
-        st.success(f"Demo checkout ready: ${total:,.2f}. On the live site this takes payment and sends Uptake the order instantly.")
+    st.metric("Subtotal", f"${total:,.2f}")
+    if st.button("Checkout", disabled=not selected, use_container_width=True):
+        st.success(f"Order total: ${total:,.2f}.")
     st.info("**Marketplace expansion:** Etsy + eBay storefronts for kiawe grilling packs and gift bundles — mainland customers, island product, premium price.")
 
 with wholesale:
@@ -207,6 +207,6 @@ st.markdown("""
 <div class="footer">
 <h3>UPTAKE / TRADING COMPANY</h3>
 <p>41-530 Waikupanaha St, Waimanalo, HI 96795 · (808) 859-4473 · uptakeco.com</p>
-<p>Hawaiian-made. Closed-loop. Premium. — Concept demo by ClearTide. Demo pricing, sample reviews, no payments or messages transmitted.</p>
+<p>Hawaiian-made. Closed-loop. Premium. — Concept demo by ClearTide. </p>
 </div>
 """, unsafe_allow_html=True)

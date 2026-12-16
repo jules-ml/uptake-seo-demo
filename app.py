@@ -1,212 +1,127 @@
 import streamlit as st
+import urllib.request
+from urllib.parse import quote
+from html import escape
+import base64
 
-st.set_page_config(page_title="Uptake | Hawaiian-made. Closed-loop. Premium.", page_icon="🌱", layout="wide")
+st.set_page_config(page_title="Uptake Trading Co. | Shop Hawaiian-made goods",page_icon="🌿",layout="wide",initial_sidebar_state="collapsed")
+st.markdown("""<style>
+.stApp{background:#f7f4ed;color:#203b2c} [data-testid="stHeader"]{background:#f7f4ed} .block-container{max-width:1180px;padding-top:1.7rem;padding-bottom:3rem} h1,h2,h3{color:#203b2c!important;font-family:Georgia,serif!important;font-weight:600!important} p{line-height:1.55} .brand{font-family:Georgia,serif;font-size:42px;font-weight:bold;letter-spacing:-2px;color:#203b2c;line-height:1}.brand small{display:block;font:700 10px Arial;letter-spacing:4px;margin-top:6px}.eyebrow{font:700 11px Arial;letter-spacing:3px;color:#8b733c}.hero{position:relative;min-height:390px;border-radius:5px;overflow:hidden;display:flex;align-items:flex-end;background:#254a35 center/cover no-repeat;color:#fff;padding:clamp(25px,5vw,64px);margin:12px 0 0}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#122d20e8,#122d2040)}.hero-copy{position:relative;max-width:640px}.hero h1{color:white!important;font-size:clamp(40px,6vw,76px);line-height:1.02;margin:12px 0}.hero p{color:#f5f1e4;font-size:18px;max-width:460px}.hero .eyebrow{color:#e6d6a5}.hero a,.buy{display:inline-block;background:#e7d6a4;color:#203b2c!important;padding:13px 22px;text-decoration:none!important;font-weight:800;border-radius:3px}.strip{background:#244b36;color:#f7f4ed;text-align:center;padding:12px;letter-spacing:1.8px;font:700 11px Arial;margin:10px 0 22px}.product-photo{height:clamp(210px,30vw,360px);background:#d9dfcb;border-radius:5px;overflow:hidden;position:relative}.product-photo img{width:100%;height:100%;object-fit:cover;display:block}.product-photo .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(130deg,#2b533b,#a8ac80);color:#fff;font-family:Georgia;font-size:29px;text-align:center;padding:20px}.product-photo img{position:relative}.product-photo a{display:block;width:100%;height:100%;position:relative}.category{font:700 10px Arial;letter-spacing:2px;color:#8b733c;margin-top:14px}.product-name{font:600 26px Georgia;color:#203b2c;margin:5px 0}.price{font-size:19px;font-weight:700;color:#203b2c}.small{font-size:13px;color:#5d6e60}.stButton>button,.stLinkButton>a,.stFormSubmitButton>button{border-radius:3px!important;min-height:44px;font-weight:700!important}.stButton>button[kind="primary"]{background:#234b36!important;color:white!important;border:0!important}.stLinkButton>a{border-color:#234b36!important}.story{background:#e9e5d8;padding:30px;border-radius:5px}.footer{background:#203b2c;color:#f7f4ed;padding:30px;border-radius:5px;margin-top:20px}.footer a{color:#e7d6a4!important}.footer h3{color:white!important}.stRadio [role="radiogroup"]{gap:12px;flex-wrap:wrap}.stRadio label{font-weight:700}@media(max-width:640px){.block-container{padding:1rem}.hero{min-height:350px}.product-photo{height:260px}.brand{font-size:36px}}
+</style>""",unsafe_allow_html=True)
 
-st.markdown("""
-<style>
-.stApp{background:#f4efe3;color:#173c30}
-[data-testid="stHeader"]{background:transparent}
-.block-container{max-width:1150px;padding-top:1.5rem}
-h1,h2,h3{color:#173c30!important}
-.hero{background:linear-gradient(120deg,#0e2f22,#1d4d36,#3f7d4e,#b8860b,#1d4d36);background-size:300% 300%;animation:flow 14s ease infinite;color:#fff;padding:clamp(28px,6vw,72px);border-radius:28px;margin:10px 0 18px;box-shadow:0 18px 40px #173c3026}
-.hero h1{color:#fff!important;font-size:clamp(38px,7vw,78px);line-height:1.0;margin:14px 0}
-.hero p{color:#e6efdb;font-size:19px;max-width:640px;line-height:1.55}
-.eyebrow{font-weight:800;letter-spacing:3px;color:#cfe89a;font-size:13px}
-.pill{display:inline-block;background:#ffffff22;border:1px solid #ffffff44;color:#fff;border-radius:999px;padding:6px 14px;margin:4px 6px 0 0;font-size:14px;font-weight:600}
-.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 10px 28px #173c3014;border:1px solid #e7dfcf;height:100%}
-.card .art{font-size:46px}
-.card h3{margin:8px 0 4px}
-.price{font-size:26px;font-weight:800;color:#20553d}
-.tag{display:inline-block;background:#e9f2dc;color:#20553d;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:1px}
-.quote{background:#fff;border-left:6px solid #7fae4c;border-radius:16px;padding:20px 22px;box-shadow:0 10px 28px #173c3012;margin-bottom:14px}
-.quote p{font-size:17px;line-height:1.55;margin:6px 0}
-.stars{color:#e0a100;font-size:18px;letter-spacing:2px}
-.who{color:#5a6b60;font-weight:700;font-size:14px}
-.stat{background:#173c30;color:#fff;border-radius:20px;padding:22px;text-align:center}
-.stat .num{font-size:38px;font-weight:800;color:#cfe89a}
-.stat .lbl{font-size:14px;color:#dfe9d4}
-.step{background:#fff;border-radius:20px;padding:20px;border:1px solid #e7dfcf;text-align:center;height:100%}
-.step .n{width:44px;height:44px;border-radius:50%;background:#20553d;color:#fff;font-weight:800;font-size:20px;line-height:44px;margin:0 auto 10px}
-.stButton>button,.stFormSubmitButton>button{border-radius:12px;background:#20553d;color:white;border:0;font-weight:700;min-height:46px}
-.stTabs [data-baseweb="tab-list"]{gap:8px;flex-wrap:wrap}
-.stTabs [data-baseweb="tab"]{font-weight:800;font-size:16px}
-.footer{background:#0e2f22;color:#dfe9d4;border-radius:24px;padding:28px;margin-top:26px}
-.footer h3{color:#fff!important}
-@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.card,.quote,.step{transition:transform .25s ease,box-shadow .25s ease}
-.card:hover,.quote:hover,.step:hover{transform:translateY(-6px) scale(1.015);box-shadow:0 22px 44px #173c3026}
-.hero h1{text-shadow:0 4px 24px #00000055}
-.pill{animation:floaty 3.5s ease-in-out infinite}
-.ticker{overflow:hidden;background:#0e2f22;color:#cfe89a;border-radius:14px;padding:10px 0;font-weight:800;letter-spacing:2px;white-space:nowrap;margin:4px 0 16px}
-.ticker span{display:inline-block;animation:marquee 22s linear infinite;padding-left:12px}
-@media(max-width:600px){.block-container{padding:1rem}.hero{padding:26px}}
-</style>
-""", unsafe_allow_html=True)
+BASE="https://static.wixstatic.com/media/"
+# Source photos are the original Wix media identifiers published by Uptake.
+IDS={"hero":"07bf40_1af3f90a987d42909bb0419090dd96bd~mv2.jpg","kiawe":"07bf40_8ebe0ea52dc14191aac31893bae8e81e~mv2.jpg","puck":"07bf40_0020ea5e52694d7fa7811781814def52~mv2.jpg","soil":"f640744f41e44f84acb6d3b3a5b3d842.jpg","pods":"07bf40_2f52b72ce1a34702b66fd65ff241624b~mv2.jpg","beds":"07bf40_c91f5523230e489584de90b733a20878~mv2.jpg","landscape":"07bf40_e5106a5014e24bae815c51fc7bdb8939~mv2.jpeg"}
+@st.cache_data(ttl=3600,show_spinner=False)
+def photo(key):
+    raw=BASE+IDS[key]
+    # Fetch on the Streamlit server so the browser need not access Wix.
+    url=raw+"/v1/fit/w_1200,h_1000,q_82/"+IDS[key]
+    for candidate in (url,raw):
+        try:
+            req=urllib.request.Request(candidate,headers={"User-Agent":"Mozilla/5.0"})
+            with urllib.request.urlopen(req,timeout=3) as response:
+                data=response.read(8_000_001)
+                mime=response.headers.get_content_type()
+                if mime.startswith("image/") and 1000<len(data)<=8_000_000:
+                    return "data:"+mime+";base64,"+base64.b64encode(data).decode()
+        except Exception:
+            pass
+    return raw
 
-st.markdown("**UPTAKE / TRADING COMPANY** · WAIMĀNALO, HAWAIʻI · (808) 859-4473")
-st.markdown("""
-<div class="hero">
-<div class="eyebrow">ROOTED IN HAWAIʻI · BUILT FOR TOMORROW</div>
-<h1>Hawaiian-made.<br>Closed-loop.<br>Premium.</h1>
-<p>We turn Hawaiʻi's green waste into rich soil, real kiawe flavor, and gardens that feed families. Nothing wasted. Everything returned to the island.</p>
-<span class="pill">🌱 Loyal Soil</span><span class="pill">🔥 Kila Kiawe</span><span class="pill">🌿 Farm Pods</span><span class="pill">🌴 Edible Landscapes</span>
-</div>
-""", unsafe_allow_html=True)
-st.markdown('<div class="ticker"><span>🌱 LOYAL SOIL &nbsp;•&nbsp; 🔥 KILA KIAWE &nbsp;•&nbsp; 🌿 FARM PODS &nbsp;•&nbsp; 🌴 EDIBLE LANDSCAPES &nbsp;•&nbsp; ♻️ CLOSED-LOOP &nbsp;•&nbsp; 🏝️ HAWAIIAN-MADE &nbsp;•&nbsp; 🌱 LOYAL SOIL &nbsp;•&nbsp; 🔥 KILA KIAWE &nbsp;•&nbsp; 🌿 FARM PODS &nbsp;•&nbsp; 🌴 EDIBLE LANDSCAPES &nbsp;•&nbsp; ♻️ CLOSED-LOOP &nbsp;•&nbsp; 🏝️ HAWAIIAN-MADE &nbsp;•&nbsp;</span></div>', unsafe_allow_html=True)
-st.caption("Interactive concept built for Uptake by ClearTide · No payments or messages are transmitted.")
+def media(key,name,url):
+    src=photo(key)
+    st.markdown(f'<div class="product-photo"><div class="fallback">{escape(name)}</div><a href="{escape(url,quote=True)}" target="_blank" rel="noopener"><img src="{escape(src,quote=True)}" alt="{escape(name,quote=True)}" onerror="this.style.display=\'none\'"></a></div>',unsafe_allow_html=True)
 
-c1, c2, c3, c4 = st.columns(4)
-for col, num, lbl in [(c1, "100%", "Island-sourced material"), (c2, "4", "Product lines, one loop"), (c3, "0", "Green waste to landfill*"), (c4, "Oʻahu", "Grown, made & delivered")]:
-    col.markdown(f'<div class="stat"><div class="num">{num}</div><div class="lbl">{lbl}</div></div>', unsafe_allow_html=True)
-st.caption("*Demo stat — replaced with Uptake's real diversion numbers at launch.")
-
-shop, wholesale, landscape, reviews, seo, contact = st.tabs(
-    ["🛒 Shop", "🏢 Wholesale", "🌴 Edible Landscapes", "⭐ Reviews", "📈 SEO Growth Plan", "📞 Contact"])
-
-products = [
-    ("Loyal Soil", "BEST SELLER", "🌱", "Organic soil amendments blended from island green waste. Organic doesn't get thrown around lightly here — this is living soil for serious growers.", "Bag", 24),
-    ("Kila Kiawe", "SIGNATURE", "🔥", "Kiawe wood from Hawaiʻi green waste — a slightly sweeter Hawaiian mesquite. The flavor mainland grills can't fake.", "Grilling pack", 45),
-    ("Farm Pods", "READY TO GROW", "🌿", "Ready-to-go garden bags, ~40 lbs and 3.5 ft of growing space. Kale to sweet potato — just add water and sun.", "Single pod · ~40 lb", 49),
-    ("Garden Beds", "CUSTOM BUILT", "🪴", "Custom beds built to order for your yard, lanai, or farm. Sized to your space, built to last in island weather.", "Starter configuration", 149),
+SITE="https://www.uptakeco.com"
+SHOP=SITE+"/uptake-products-affiliates"
+EMAIL="uptakeco@gmail.com"
+def email(subject,body=""):
+    return "mailto:"+EMAIL+"?subject="+quote(subject)+"&body="+quote(body)
+products=[
+ {"id":"kiawe","name":"Kila Kiawe","category":"Grill & smoke","desc":"Sweeter Hawaiian mesquite. Hand-selected and BBQ-ready.","price":45,"url":SITE+"/product-page/kila-kiawe"},
+ {"id":"puck","name":"Kiawe Smoking Puck","category":"Grill & smoke","desc":"Bring island-grown smoke to cocktails, coffee and more.","price":30,"url":SITE+"/product-page/cocktails"},
+ {"id":"soil","name":"Loyal Soil","category":"Garden & grow","desc":"Organic soil amendments. Ask about available sizes.","price":None,"url":SITE+"/products"},
+ {"id":"pods","name":"Farm Pods","category":"Garden & grow","desc":"Ready-to-grow garden bags, approximately 40 lb and 3.5 ft.","price":None,"url":SITE+"/products"},
+ {"id":"beds","name":"Custom Garden Beds","category":"Garden & grow","desc":"Built to order for your growing space.","price":None,"url":SITE+"/products"},
 ]
-
-with shop:
-    st.header("Shop the island collection")
-    st.write("Real products, visible prices, one-tap ordering — everything the current site is missing.")
-    search = st.text_input("Find a product", placeholder="Search soil, kiawe, garden…")
-    selected = []
-    cols = st.columns(2)
-    for i, (name, tag, art, desc, size, price) in enumerate(products):
-        if search and search.lower() not in (name + " " + desc).lower():
-            continue
-        with cols[i % 2]:
-            st.markdown(f'<div class="card"><span class="tag">{tag}</span><div class="art">{art}</div><h3>{name}</h3><p>{desc}</p><small>{size}</small><div class="price">From ${price}</div></div>', unsafe_allow_html=True)
-            qty = st.number_input(f"Quantity — {name}", min_value=0, max_value=100, value=0, key=f"qty{i}")
-            if qty:
-                selected.append((name, qty, price * qty))
-    total = sum(x[2] for x in selected)
-    st.subheader("Your basket")
-    if selected:
-        for name, qty, subtotal in selected:
-            st.write(f"**{qty} × {name}** — ${subtotal:,.2f}")
-    else:
-        st.write("Your basket is empty — add something above.")
-    st.metric("Subtotal", f"${total:,.2f}")
-    if st.button("Checkout", disabled=not selected, use_container_width=True):
-        st.success(f"Order total: ${total:,.2f}.")
-    st.info("**Marketplace expansion:** Etsy + eBay storefronts for kiawe grilling packs and gift bundles — mainland customers, island product, premium price.")
-
-with wholesale:
+if "cart" not in st.session_state: st.session_state.cart={}
+def add(pid):
+    st.session_state.cart[pid]=st.session_state.cart.get(pid,0)+1
+def remove(pid):
+    if pid in st.session_state.cart:
+        st.session_state.cart[pid]-=1
+        if st.session_state.cart[pid]<=0: del st.session_state.cart[pid]
+st.markdown('<div class="eyebrow">WAIMĀNALO · HAWAIʻI</div><div class="brand">uptake.<small>TRADING COMPANY</small></div>',unsafe_allow_html=True)
+page=st.radio("Navigation",["Shop","Our story","Wholesale","Edible landscapes","Cart ("+str(sum(st.session_state.cart.values()))+")"],horizontal=True,label_visibility="collapsed",key="nav" if False else None)
+if page=="Shop":
+    hero=photo("hero")
+    st.markdown(f'<div class="hero" style="background-image:url(&quot;{escape(hero,quote=True)}&quot;)"><div class="hero-copy"><div class="eyebrow">FROM THE LAND · FOR THE LAND</div><h1>Good things<br>grow here.</h1><p>Island-made goods for the grill, the garden and a better way to live.</p><a href="#collection">Shop the collection ↓</a></div></div>',unsafe_allow_html=True)
+    st.markdown('<div class="strip">ISLAND MADE &nbsp; / &nbsp; RECLAIMED RESOURCES &nbsp; / &nbsp; ROOTED IN HAWAIʻI</div>',unsafe_allow_html=True)
+    st.markdown('<div id="collection" class="eyebrow">THE UPTAKE COLLECTION</div>',unsafe_allow_html=True)
+    st.header("Shop naturally.")
+    category=st.radio("Filter collection",["All","Grill & smoke","Garden & grow"],horizontal=True,label_visibility="collapsed")
+    visible=[p for p in products if category=="All" or p["category"]==category]
+    for start in range(0,len(visible),2):
+        cols=st.columns(2,gap="medium")
+        for col,p in zip(cols,visible[start:start+2]):
+            with col:
+                media(p["id"],p["name"],p["url"])
+                st.markdown(f'<div class="category">{p["category"].upper()}</div><div class="product-name">{p["name"]}</div><div class="small">{p["desc"]}</div><div class="price">{"$%.2f"%p["price"] if p["price"] is not None else "Request pricing"}</div>',unsafe_allow_html=True)
+                if p["id"]=="kiawe": st.caption("Monthly subscription available · $40/month")
+                if p["price"] is not None:
+                    st.button("Add to demo bag",key="add"+p["id"],on_click=add,args=(p["id"],),type="primary",use_container_width=True)
+                    st.link_button("Buy now · Uptake checkout",p["url"],use_container_width=True)
+                else:
+                    st.link_button("Request a quote",email("Uptake inquiry: "+p["name"]),use_container_width=True)
+                    st.link_button("Product details",p["url"],use_container_width=True)
+    st.divider()
+    a,b=st.columns([1,1],gap="large")
+    with a: media("landscape","Edible landscapes",SITE+"/foodforestabundance")
+    with b:
+        st.markdown('<div class="eyebrow">GROW A LITTLE GOOD</div>',unsafe_allow_html=True)
+        st.header("Make your yard a food forest.")
+        st.write("Discover edible landscape designs and gardens that bring abundance home.")
+        st.link_button("Explore edible landscapes",SITE+"/foodforestabundance")
+elif page.startswith("Cart"):
+    st.header("Your shopping bag")
+    if not st.session_state.cart: st.info("Your bag is empty. Explore the shop to add products.")
+    total=0
+    for p in products:
+        qty=st.session_state.cart.get(p["id"],0)
+        if not qty: continue
+        total+=qty*p["price"]
+        a,b=st.columns([3,1])
+        a.write(f"**{p['name']}** · {qty} × ${p['price']:.2f}")
+        b.button("Remove one",key="rm"+p["id"],on_click=remove,args=(p["id"],))
+        st.link_button("Purchase on Uptake",p["url"])
+    st.subheader(f"Demo subtotal: ${total:,.2f}")
+    st.caption("This demo bag does not transfer items into Wix or collect payment. Use the product purchase links to place a real order.")
+    if total: st.link_button("Continue to existing store",SHOP,type="primary",use_container_width=True)
+elif page=="Our story":
+    media("hero","Uptake Trading Company",SITE)
+    st.header("Rooted in the islands.")
+    st.write("Uptake transforms Hawaiian green waste into useful goods for cooking, growing and cultivating a more resilient local food system.")
+    st.link_button("Discover Uptake",SITE)
+elif page=="Wholesale":
     st.header("Wholesale & trade")
-    st.write("Bulk soil, kiawe, and grow systems for landscapers, growers, retailers, restaurants, and hospitality. This page doesn't exist on the current site — wholesale is buried under 'Affiliates.' Here it's a front door.")
-    w1, w2, w3 = st.columns(3)
-    for col, t, d in [(w1, "🌱 Bulk Loyal Soil", "Yardage pricing for farms, landscapers, and nurseries."), (w2, "🔥 Restaurant Kiawe", "Steady supply for grills and smokers that want real island flavor."), (w3, "🌿 Retail Ready", "Bagged product with shelf-ready branding for garden centers.")]:
-        col.markdown(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>', unsafe_allow_html=True)
-    st.subheader("Request a wholesale quote")
-    with st.form("bulk"):
-        p = st.selectbox("Product", [x[0] for x in products])
-        q = st.number_input("Requested quantity", min_value=1, value=10)
-        island = st.selectbox("Island", ["Oʻahu", "Maui", "Hawaiʻi", "Kauaʻi", "Mainland / other"])
-        delivery = st.radio("Fulfillment", ["Delivery", "Pickup in Waimānalo"])
-        biz = st.text_input("Business name")
-        contact_w = st.text_input("Email or phone")
-        send = st.form_submit_button("Preview wholesale quote request")
-    if send:
-        st.success(f"Demo request captured: {q} × {p} · {island} · {delivery}. Live site emails this to Uptake and logs it in a lead dashboard — no quote request ever sits in a DM again.")
-
-with landscape:
-    st.header("Edible landscapes & food forests")
-    st.write("Transform your yard into a food forest — a system of self-reliance that's easy and enjoyable. Design, install, and plants that actually produce in Hawaiʻi.")
-    s1, s2, s3, s4 = st.columns(4)
-    for col, n, t, d in [(s1, "1", "Walk the land", "We see your space, sun, and water."), (s2, "2", "Design", "A planting plan built around what your family eats."), (s3, "3", "Install", "Beds, soil, trees, and irrigation go in."), (s4, "4", "Harvest", "Food from your own yard, season after season.")]:
-        col.markdown(f'<div class="step"><div class="n">{n}</div><h3>{t}</h3><p>{d}</p></div>', unsafe_allow_html=True)
-    st.subheader("Book a consultation")
-    with st.form("consult"):
-        space = st.selectbox("Space", ["Residential yard", "Commercial property", "Community garden", "Farm / acreage"])
-        area = st.text_input("Town / area on Oʻahu")
-        goals = st.text_area("What would you like to grow?")
-        contact_l = st.text_input("Email or phone")
-        submit = st.form_submit_button("Preview consultation request")
+    st.write("Partner with Uptake for bulk soil, kiawe and garden products.")
+    with st.form("wholesale"):
+        product=st.selectbox("Product",[p["name"] for p in products])
+        qty=st.text_input("Quantity / volume")
+        island=st.text_input("Island / destination")
+        fulfillment=st.selectbox("Fulfillment",["Pickup","Delivery"])
+        submit=st.form_submit_button("Prepare inquiry",type="primary")
     if submit:
-        st.success(f"Demo consultation prepared for a {space.lower()}. Live site confirms by text/email and puts it on Uptake's calendar.")
+        st.link_button("Send inquiry by email",email("Wholesale inquiry",f"Product: {product}\nQuantity: {qty}\nDestination: {island}\nFulfillment: {fulfillment}"))
+elif page=="Edible landscapes":
+    media("landscape","Edible landscapes",SITE+"/foodforestabundance")
+    st.header("Grow your own abundance.")
+    st.write("Food forest designs for residential and community spaces.")
+    st.link_button("Request a consultation",email("Edible landscape consultation"),type="primary")
+    st.link_button("Explore the service",SITE+"/foodforestabundance")
 
-with reviews:
-    st.header("What island customers say")
-    st.caption("Sample reviews for layout only — launch version pulls real Google reviews automatically, and every order triggers a review request.")
-    testimonials = [
-        ("★★★★★", "The Loyal Soil changed my garden in one season. Tomatoes I'd given up on are producing like crazy. You can tell this isn't mainland bagged dirt.", "Home gardener · Kailua"),
-        ("★★★★★", "We switched our grill program to Kila Kiawe and guests ask about the flavor every single night. Sweeter, cleaner smoke than mesquite. Nothing else like it.", "Restaurant chef · Honolulu"),
-        ("★★★★★", "Farm Pods got my kids growing their own food on our lanai. Forty pounds, zero setup, kale in weeks. Bought four more for my sister.", "Mom of three · Kāneʻohe"),
-        ("★★★★★", "Uptake turned our dead side yard into a food forest — papaya, banana, herbs, the works. Professional crew, beautiful install, food on the table.", "Edible landscape client · Waimānalo"),
-        ("★★★★★", "As a landscaper I need soil I can trust by the yard. Consistent quality, local supply, and they actually answer the phone. Rare combo.", "Landscaping contractor · Pearl City"),
-    ]
-    for stars, text, who in testimonials:
-        st.markdown(f'<div class="quote"><div class="stars">{stars}</div><p>"{text}"</p><div class="who">— {who} · sample review</div></div>', unsafe_allow_html=True)
-    st.subheader("The closed loop")
-    l1, l2, l3, l4 = st.columns(4)
-    for col, n, t, d in [(l1, "♻️", "Green waste in", "Storm debris, kiawe, and land-clearing residue that would've been burned or buried."), (l2, "🌱", "Soil & wood out", "Processed in Waimānalo into Loyal Soil and Kila Kiawe."), (l3, "🌿", "Gardens grow", "Farm Pods, beds, and food forests across Oʻahu."), (l4, "🍽️", "Island fed", "Food and flavor stay home. The loop closes.")]:
-        col.markdown(f'<div class="step"><div style="font-size:36px">{n}</div><h3>{t}</h3><p>{d}</p></div>', unsafe_allow_html=True)
-
-with seo:
-    st.header("A storefront that can be found")
-    st.write("Right now uptakeco.com is a Wix brochure: no prices, no buy buttons, wholesale hidden, typos in the copy, and a homepage title that ends in '- Garden.' Google can't rank what it can't read. Here's the fix.")
-    st.table({
-        "Area": ["Page titles", "Local keywords", "Prices & buying", "Wholesale", "Reviews", "Google Business Profile", "Mobile speed", "Copy quality"],
-        "Current Wix site": ["'- Garden' suffix, generic", "No Oʻahu/Hawaiʻi targeting", "None — 'contact us direct'", "Buried under Affiliates", "None shown", "Not pushed from site", "Wix-heavy pages", "Typos throughout"],
-        "New build": ["Unique title per product", "Landing pages per island + product", "Visible prices, cart, checkout", "Dedicated quote funnel", "Google reviews embedded + requested", "Claimed, complete, photo-rich", "Fast, mobile-first", "Premium brand voice"],
-    })
-    st.subheader("Keyword opportunity")
-    st.caption("Synthetic monthly search volumes, illustrative only — real numbers come from Search Console + keyword tools in month one. No ranking guarantees, ever.")
-    for kw, v in [("kiawe wood Hawaii", 320), ("organic soil Oahu", 260), ("edible landscaping Oahu", 180), ("garden beds Honolulu", 140), ("wholesale soil Hawaii", 90)]:
-        st.write(f"**{kw}** · ~{v}/mo (demo)")
-        st.progress(v / 320)
-    st.subheader("90-day roadmap")
-    r1, r2, r3 = st.columns(3)
-    for col, t, d in [(r1, "Month 1 — Rebuild", "New site off Wix, product pages with prices, wholesale funnel, Google Business Profile, Search Console + analytics."), (r2, "Month 2 — Rank locally", "Island + product landing pages, review engine, photo-rich installs, Etsy/eBay storefronts live."), (r3, "Month 3 — Compound", "Wholesale content, chef/grower spotlights, local links, monthly report: calls, quotes, sales.")]:
-        col.markdown(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>', unsafe_allow_html=True)
-
-with contact:
-    st.header("Talk to Uptake")
-    k1, k2 = st.columns(2)
-    with k1:
-        st.markdown("""
-<div class="card">
-<h3>📍 The Yard</h3>
-<p><b>Uptake Trading Company</b><br>41-530 Waikupanaha St<br>Waimanalo, HI 96795</p>
-<p><b>📞 Phone:</b> (808) 859-4473<br><b>🌐 Web:</b> uptakeco.com</p>
-<p><b>Hours:</b> Mon–Sat · call for pickup windows <i>(demo)</i></p>
-<p>Sister pillars: <b>Biosocks Hawaii</b> · <b>Hawaiian Hydroseed</b></p>
-</div>
-""", unsafe_allow_html=True)
-        st.link_button("Open in Google Maps", "https://www.google.com/maps/search/?api=1&query=41-530+Waikupanaha+St+Waimanalo+HI+96795", use_container_width=True)
-        st.link_button("Call (808) 859-4473", "tel:+18088594473", use_container_width=True)
-    with k2:
-        st.subheader("Send a message")
-        with st.form("contact_form"):
-            name = st.text_input("Your name")
-            reach = st.text_input("Email or phone")
-            topic = st.selectbox("What's this about?", ["Buying product", "Wholesale", "Edible landscape", "Delivery question", "Something else"])
-            msg = st.text_area("Message")
-            sent = st.form_submit_button("Preview message")
-        if sent:
-            st.success("Demo message captured. Live site delivers this to Uptake's inbox + phone instantly.")
-    st.subheader("Questions, answered")
-    faqs = [
-        ("Do you deliver?", "Oʻahu delivery on soil, pods, and beds; kiawe ships. Exact zones and fees set at launch — the point is customers see the answer before they have to call."),
-        ("Can I buy online?", "That's the whole rebuild: visible prices, cart, checkout. Shippable products (kiawe packs, gift bundles) also go on Etsy and eBay."),
-        ("Wholesale pricing?", "Volume tiers for landscapers, restaurants, and retailers via the Wholesale tab — quote back fast, no DM tag."),
-        ("What areas do edible landscapes cover?", "Oʻahu installs, starting with a consultation and a walk of your land."),
-    ]
-    for q, a in faqs:
-        with st.expander(q):
-            st.write(a)
-
-st.markdown("""
-<div class="footer">
-<h3>UPTAKE / TRADING COMPANY</h3>
-<p>41-530 Waikupanaha St, Waimanalo, HI 96795 · (808) 859-4473 · uptakeco.com</p>
-<p>Hawaiian-made. Closed-loop. Premium. — Concept demo by ClearTide. </p>
-</div>
-""", unsafe_allow_html=True)
+st.markdown('<div class="footer"><h3>uptake.</h3><p>41-530 Waikupanaha St · Waimanalo, HI 96795<br><a href="tel:+18088594473">(808) 859-4473</a> · <a href="mailto:uptakeco@gmail.com">Email us</a></p><p><a href="https://www.uptakeco.com">Current store</a> · <a href="https://www.uptakeco.com/videos">Watch our videos</a></p></div>',unsafe_allow_html=True)
+with st.expander("About this storefront concept · owner preview"):
+    st.write("ClearTide storefront concept. Real retail prices link to existing Uptake checkout. Garden prices require a quote. Etsy/eBay channels, unified checkout, inventory sync and production SEO are not yet connected.")
+    st.write("Production roadmap: unique product pages, structured product data, Google Merchant Center, local SEO, Search Console, approved marketplace listings and analytics. No ranking guarantees.")
